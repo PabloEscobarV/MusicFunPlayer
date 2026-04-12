@@ -6,7 +6,7 @@
 /*   By: Pablo Escobar <sataniv.rider@gmail.com>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/25 22:14:44 by Pablo Escob       #+#    #+#             */
-/*   Updated: 2026/04/12 21:10:41 by Pablo Escob      ###   ########.fr       */
+/*   Updated: 2026/04/12 21:56:36 by Pablo Escob      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,8 +29,7 @@ function GetLiElement({ track, selectedId, setSelectedId }: {
                         setSelectedId: React.Dispatch<React.SetStateAction<string | null>> })
 {
   return (
-    <li key = { track.id }
-        onClick = { (() => setSelectedId(selectedId === track.id ? "" : track.id)) }
+    <li onClick = { (() => setSelectedId(selectedId === track.id ? "" : track.id)) }
         className = { setTrackStyle(track, selectedId) }>
       <div> { track.attributes.title }</div>
       <audio src = { track.attributes.attachments[0].url } controls></audio>
@@ -49,7 +48,8 @@ function RenderTrackList({  tracks,  selectedId, setSelectedId }: {
       tracks.map((track) =>
       {
         return (
-          <GetLiElement track = { track }
+          <GetLiElement key = { track.id }
+                        track = { track }
                         selectedId= { selectedId }
                         setSelectedId = { setSelectedId }
           />

@@ -1,8 +1,8 @@
 export interface Track {
-	data: Data;
+	data: TrackData;
 }
 
-export interface Data {
+export interface TrackData {
 	id:         string;
 	type:       string;
 	attributes: Attributes;
