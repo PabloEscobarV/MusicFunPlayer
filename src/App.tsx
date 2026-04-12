@@ -6,14 +6,15 @@
 /*   By: Pablo Escobar <sataniv.rider@gmail.com>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/25 22:14:44 by Pablo Escob       #+#    #+#             */
-/*   Updated: 2026/04/11 00:29:04 by Pablo Escob      ###   ########.fr       */
+/*   Updated: 2026/04/12 21:10:41 by Pablo Escob      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 import { useState } from 'react'
 import { useEffect } from 'react'
 import './App.css'
-import type { dataArray } from './types'
+import type { dataArray } from './tracks_types'
+import type { TrackData } from './track_type'
 
 function setTrackStyle(track: dataArray, userSelectedId : string | null)
 {
@@ -37,9 +38,11 @@ function GetLiElement({ track, selectedId, setSelectedId }: {
   )
 }
 
-function RenderTrackList({ tracks }: { tracks: dataArray[] })
+function RenderTrackList({  tracks,  selectedId, setSelectedId }: {
+                            tracks: dataArray[],
+                            selectedId: string | null,
+                            setSelectedId: React.Dispatch<React.SetStateAction<string | null>> })
 {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   return (
     <ul className="tracks-list">
     {
@@ -57,14 +60,47 @@ function RenderTrackList({ tracks }: { tracks: dataArray[] })
   )
 }
 
+function GetTrackText( selectedId: string | null,
+                      setSelectedTrack: React.Dispatch<React.SetStateAction<TrackData | null>> )
+{
+  if (!selectedId) return;
+  return (
+    fetch(`https://musicfun.it-incubator.app/api/1.0/playlists/tracks/${selectedId}`, {
+      headers: { 'api-key': 'e30c63de-3d2d-486d-92a8-8e637642beb6' }
+    }).then(response => response.json()).then(json => setSelectedTrack(json.data))
+  );
+}
+
+function GetTrackDetails({ selectedTrack }: { selectedTrack: TrackData | null })
+{
+  if (!selectedTrack) return <p>No details ...</p>;
+  return (
+    <div>
+      <h4>{ selectedTrack.attributes.title }</h4>
+      {
+        selectedTrack.attributes.lyrics ?
+        <p>{selectedTrack.attributes.lyrics}</p> :
+        <p>No text</p> 
+      }
+    </div>
+  );
+}
+
 function RenderTracksCard({ tracks }: { tracks: dataArray[] })
 {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedTrack, setSelectedTrack] = useState<TrackData | null>(null);
+
+  useEffect(() =>{ GetTrackText(selectedId, setSelectedTrack ) }, [selectedId]);
   return (
     <>
       <div style={ { display: "flex", gap: "12px" } }>
-        <RenderTrackList tracks = { tracks }/>
+        <RenderTrackList tracks = { tracks }
+                        selectedId = { selectedId }
+                        setSelectedId = { setSelectedId } />
         <div>
-          <h3>Track details</h3>
+          <h3>TrackData details: </h3>
+          <GetTrackDetails selectedTrack = { selectedTrack } />
         </div>
       </div>
     </>
